@@ -4,7 +4,7 @@ Welkom bij de interne tool voor het genereren van professionele retourformuliere
 
 ## 🚀 Direct naar de Tool
 Klik op de onderstaande link om de generator te openen:
-👉 **[Open de Retour Generator](https://sk1ppy81.github.io/returnform-generator/)**
+👉 **[Open de Retour Generator](https://sk1ppy81.github.io/returnformgenerator/)**
 
 ---
 
