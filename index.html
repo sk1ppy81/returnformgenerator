@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Generator Pro</title>
+    <style>
+        /* Scherm Styling - Voor de klantenservice */
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f0f2f5; color: #333; }
+        .config-panel { background: white; padding: 25px; border-radius: 12px; max-width: 600px; margin: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #000; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; font-size: 14px; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .row { display: flex; gap: 10px; }
+        .row div { flex: 1; }
+        button { margin-top: 20px; padding: 15px; background: #000; color: #fff; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #333; }
+
+        /* Print Styling - Voor de PDF */
+        #printable-area { display: none; }
+        @media print {
+            body { background: white; padding: 0; }
+            .config-panel { display: none; }
+            #printable-area { display: block; }
+            .page-break { page-break-before: always; }
+            .retour-container { font-family: Arial, sans-serif; max-width: 800px; margin: auto; color: #000; }
+            h1 { text-transform: uppercase; border-bottom: 2px solid #000; padding-bottom: 5px; font-size: 20px; text-align: center; }
+            h3 { text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 5px; font-size: 16px; margin-top: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+            .info-table td { padding: 8px 0; border-bottom: 1px solid #ccc; font-size: 14px; }
+            .product-table th, .product-table td { border: 1px solid #000; padding: 10px; text-align: left; font-size: 14px; }
+            .instruction-box { font-size: 13px; background: #f4f4f4; padding: 15px; border-left: 5px solid #000; margin-top: 20px; }
+            .checkbox-section { margin-top: 15px; line-height: 1.8; font-size: 14px; }
+            .checkbox { display: inline-block; width: 16px; height: 16px; border: 1px solid #000; margin-right: 10px; vertical-align: middle; }
+            .reason-item { display: flex; align-items: center; margin-bottom: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="config-panel">
+    <h2>Retourformulier Generator</h2>
+    
+    <div class="form-group">
+        <label>Bedrijfsnaam</label>
+        <input type="text" id="input-shopname" placeholder="Shopname">
+    </div>
+
+    <div class="form-group">
+        <label>Taal</label>
+        <select id="input-lang">
+            <option value="nl">Nederlands</option>
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Retourtermijn (Aantal dagen)</label>
+        <input type="number" id="input-days" value="14">
+    </div>
+
+    <div class="form-group">
+        <label>Straat + Huisnummer</label>
+        <input type="text" id="input-street" placeholder="Straatnaam 18">
+    </div>
+
+    <div class="row">
+        <div class="form-group">
+            <label>Postcode</label>
+            <input type="text" id="input-zip" placeholder="1234 AB">
+        </div>
+        <div class="form-group">
+            <label>Woonplaats</label>
+            <input type="text" id="input-city" placeholder="Plaats">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Land</label>
+        <input type="text" id="input-country" value="Netherlands">
+    </div>
+
+    <button onclick="generatePDF()">Genereer & Print PDF</button>
+</div>
+
+<div id="printable-area">
+    <div class="retour-container">
+        <h1 id="title-p1"></h1>
+        <p id="intro-text" style="font-size: 14px; line-height: 1.6;"></p>
+        <ol id="steps-list" style="font-size: 14px; line-height: 2;"></ol>
+        <div class="instruction-box" id="note-box"></div>
+        <div style="margin-top: 30px; font-size: 14px;">
+            <strong id="label-address-header"></strong><br>
+            <span id="display-shopname" style="font-weight: bold;"></span><br>
+            <span id="display-street"></span><br>
+            <span id="display-cityline"></span><br>
+            <span id="display-country"></span>
+        </div>
+
+        <div class="page-break"></div>
+
+        <h1 id="title-p2"></h1>
+        <p id="sub-title-p2" style="text-align: center; font-size: 13px;"></p>
+        <h3 id="label-cust-header"></h3>
+        <table class="info-table">
+            <tr><td style="width: 30%; font-weight: bold;" id="label-order"></td><td>............................................................</td></tr>
+            <tr><td style="font-weight: bold;" id="label-name"></td><td>............................................................</td></tr>
+            <tr><td style="font-weight: bold;" id="label-email"></td><td>............................................................</td></tr>
+        </table>
+        <h3 id="label-content-header"></h3>
+        <table class="product-table">
+            <thead>
+                <tr style="background-color: #eee;"><th style="width: 15%;" id="label-qty"></th><th id="label-desc"></th></tr>
+            </thead>
+            <tbody>
+                <tr><td style="height: 35px;"></td><td></td></tr>
+                <tr><td style="height: 35px;"></td><td></td></tr>
+                <tr><td style="height: 35px;"></td><td></td></tr>
+                <tr><td style="height: 35px;"></td><td></td></tr>
+                <tr><td style="height: 35px;"></td><td></td></tr>
+            </tbody>
+        </table>
+        
+        <div class="checkbox-section">
+            <strong id="label-reason-header"></strong><br>
+            <div id="reason-options" style="margin-top: 10px;"></div>
+        </div>
+
+        <div style="margin-top: 20px; border: 2px solid #000; padding: 15px;">
+            <strong id="label-settle-header"></strong><br>
+            <div id="settle-options" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const translations = {
+        nl: {
+            t1: "Retourinstructies {shop}",
+            intro: "Wat vervelend dat het product niet naar wens is. Je hebt het recht om je bestelling tot {days} dagen na ontvangst te retourneren. Volg deze stappen:",
+            steps: ["Print de volgende pagina van dit document uit.", "Vul je gegevens en de artikelen handmatig in op het formulier.", "Zorg dat het product in originele staat en met alle labels wordt geretourneerd.", "Lever het pakket in bij een verzendpunt. Kosten zijn voor eigen rekening."],
+            note: "<strong>Let op:</strong> Een retourzending dient <strong>altijd</strong> voorzien te zijn van een track & trace code. De verzender is verantwoordelijk voor de zending.",
+            addrHeader: "Retouradres:",
+            t2: "{shop} Retourformulier (Meesturen)",
+            sub2: "Voeg dit formulier volledig ingevuld toe aan je retourpakket.",
+            cust: "Persoonsgegevens",
+            order: "Ordernummer:",
+            name: "Naam:",
+            email: "E-mail:",
+            content: "Inhoud Retourzending",
+            qty: "Aantal",
+            desc: "Artikelomschrijving",
+            reason: "REDEN VOOR RETOUR:",
+            reasons: ["Verkeerde maat / artikel", "Beschadigd ontvangen", "Kwaliteit niet naar wens", "Anders: ............................................................"],
+            settle: "GEWENSTE AFHANDELING:",
+            settleHTML: `<div class="reason-item"><span class="checkbox"></span> <strong>Geld terugstorten</strong> via de oorspronkelijke betaalmethode.</div>
+                         <div style="font-size: 11px; margin-left: 26px; margin-bottom: 10px;">(Eventueel IBAN: ............................................................)</div>
+                         <div style="margin-top: 10px; font-weight: bold;">Omruilen:</div>
+                         <div style="display: flex; gap: 15px; margin-top: 5px;">
+                            <div class="reason-item"><span class="checkbox"></span> Maat</div> | 
+                            <div class="reason-item"><span class="checkbox"></span> Artikel</div> | 
+                            <div class="reason-item"><span class="checkbox"></span> Nieuw exemplaar</div>
+                         </div>
+                         <div style="margin-top: 10px; font-size: 12px;">Toelichting: ............................................................</div>`
+        },
+        de: {
+            t1: "Rücksendeanleitung {shop}",
+            intro: "Schade, dass das Produkt nicht Ihren Erwartungen entspricht. Sie können Ihre Bestellung bis zu {days} Tage nach Erhalt widerrufen.",
+            steps: ["Drucken Sie die nächste Seite aus.", "Füllen Sie das Formular manuell aus.", "Senden Sie das Produkt im Originalzustand zurück.", "Die Rücksendekosten tragen Sie selbst."],
+            note: "<strong>Hinweis:</strong> Eine Rücksendung muss <strong>immer</strong> mit einer Sendungsverfolgung versehen sein.",
+            addrHeader: "Rücksendeadresse:",
+            t2: "{shop} Rücksendeformular (Beilegen)",
+            sub2: "Bitte füllen Sie dieses Formular vollständig aus.",
+            cust: "Persönliche Daten",
+            order: "Bestellnummer:",
+            name: "Name:",
+            email: "E-Mail:",
+            content: "Inhalt der Rücksendung",
+            qty: "Anzahl",
+            desc: "Artikelbeschreibung",
+            reason: "GRUND DER RÜCKSENDUNG:",
+            reasons: ["Falsche Größe / Artikel", "Beschädigt erhalten", "Qualität", "Anders: ............................................................"],
+            settle: "GEWÜNSCHTE ABWICKLUNG:",
+            settleHTML: `<div class="reason-item"><span class="checkbox"></span> <strong>Rückerstattung</strong> über ursprüngliche Methode.</div>
+                         <div style="margin-top: 10px; font-weight: bold;">Umtausch:</div>
+                         <div style="display: flex; gap: 15px; margin-top: 5px;">
+                            <div class="reason-item"><span class="checkbox"></span> Größe</div> | 
+                            <div class="reason-item"><span class="checkbox"></span> Artikel</div> | 
+                            <div class="reason-item"><span class="checkbox"></span> Ersatzexemplar</div>
+                         </div>`
+        },
+        en: {
+            t1: "Return Instructions {shop}",
+            intro: "We are sorry the product is not to your satisfaction. You can return your order within {days} days of receipt.",
+            steps: ["Print the next page.", "Manually enter your details.", "Ensure the product is in original condition.", "Return shipping costs are at your own expense."],
+            note: "<strong>Note:</strong> A return shipment must <strong>always</strong> have a track & trace code.",
+            addrHeader: "Return Address:",
+            t2: "{shop} Return Form (Enclose)",
+            sub2: "Please include this form in your return package.",
+            cust: "Customer Details",
+            order: "Order Number:",
+            name: "Name:",
+            email: "Email:",
+            content: "Return Content",
+            qty: "Quantity",
+            desc: "Item Description",
+            reason: "REASON FOR RETURN:",
+            reasons: ["Wrong size / item", "Received damaged", "Quality", "Other: ............................................................"],
+            settle: "DESIRED SETTLEMENT:",
+            settleHTML: `<div class="reason-item"><span class="checkbox"></span> <strong>Refund</strong> via original payment method.</div>
+                         <div style="margin-top: 10px; font-weight: bold;">Exchange:</div>
+                         <div style="display: flex; gap: 15px; margin-top: 5px;">
+                            <div class="reason-item"><span class="checkbox"></span> Size</div> | 
+                            <div class="reason-item"><span class="checkbox"></span> Item</div> | 
+                            <div class="reason-item"><span class="checkbox"></span> Replacement</div>
+                         </div>`
+        }
+    };
+
+    function generatePDF() {
+        const shop = document.getElementById('input-shopname').value || "Uw Bedrijf";
+        const lang = document.getElementById('input-lang').value;
+        const days = document.getElementById('input-days').value;
+        const street = document.getElementById('input-street').value;
+        const zip = document.getElementById('input-zip').value;
+        const city = document.getElementById('input-city').value;
+        const country = document.getElementById('input-country').value;
+        
+        const t = translations[lang];
+
+        document.getElementById('title-p1').innerText = t.t1.replace('{shop}', shop);
+        document.getElementById('intro-text').innerText = t.intro.replace('{days}', days);
+        document.getElementById('steps-list').innerHTML = t.steps.map(s => `<li>${s}</li>`).join('');
+        document.getElementById('note-box').innerHTML = t.note;
+        document.getElementById('label-address-header').innerText = t.addrHeader;
+        document.getElementById('display-shopname').innerText = shop;
+        document.getElementById('display-street').innerText = street;
+        document.getElementById('display-cityline').innerText = zip + " " + city;
+        document.getElementById('display-country').innerText = country;
+
+        document.getElementById('title-p2').innerText = t.t2.replace('{shop}', shop);
+        document.getElementById('sub-title-p2').innerText = t.sub2;
+        document.getElementById('label-cust-header').innerText = t.cust;
+        document.getElementById('label-order').innerText = t.order;
+        document.getElementById('label-name').innerText = t.name;
+        document.getElementById('label-email').innerText = t.email;
+        document.getElementById('label-content-header').innerText = t.content;
+        document.getElementById('label-qty').innerText = t.qty;
+        document.getElementById('label-desc').innerText = t.desc;
+        document.getElementById('label-reason-header').innerText = t.reason;
+        
+        // Redenen omzetten naar losse checkbox regels
+        document.getElementById('reason-options').innerHTML = t.reasons.map(r => `<div class="reason-item"><span class="checkbox"></span> ${r}</div>`).join('');
+        
+        document.getElementById('label-settle-header').innerText = t.settle;
+        document.getElementById('settle-options').innerHTML = t.settleHTML;
+
+        window.print();
+    }
+</script>
+
+</body>
+</html>
