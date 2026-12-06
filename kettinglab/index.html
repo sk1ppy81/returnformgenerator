@@ -301,7 +301,7 @@ function end(kind, msg) {
     const last = li === LEVELS.length - 1;
     ov.innerHTML = `<div class="card"><div class="stars">${[1, 2, 3].map(i => `<span class="${i <= s ? 's' : ''}">★</span>`).join('')}</div>
       <h2>${last ? 'Lab voltooid!' : 'Reactie geslaagd!'}</h2>
-      <p>Kosten: €${cost} · drie sterren bij €${L.par} of minder.</p>
+      <p>Kosten: ${cost} credits · drie sterren bij ${L.par} credits of minder.</p>
       <div class="row"><button class="btn" data-a="edit">Verbeteren</button><button class="btn go" data-a="${last ? 'menu' : 'next'}">${last ? 'Levels' : 'Volgende ▶'}</button></div></div>`;
   } else {
     sfx('fail');
@@ -506,7 +506,7 @@ function buildTray() {
     const d = PARTS[type], b = document.createElement('button');
     b.className = 'part'; b.dataset.type = type;
     const ic = document.createElement('canvas'); ic.width = 112; ic.height = 80;
-    b.append(ic); b.insertAdjacentHTML('beforeend', `<span class="n">${d.name}</span><span class="c">€${d.cost}</span>`);
+    b.append(ic); b.insertAdjacentHTML('beforeend', `<span class="n">${d.name}</span><span class="c">${d.cost} cr</span>`);
     b.onclick = () => { if (mode !== 'edit') return; placing = placing === type ? null : type; sel = null; ui(); };
     box.append(b);
     const g = ic.getContext('2d'), s = type === 'fan' ? .9 : Math.min(1.4, 100 / d.w);
@@ -518,7 +518,7 @@ function buildTray() {
 function ui() {
   const s = spent();
   $('lvl').innerHTML = `Level ${li + 1}: <span>${L.name}</span>`;
-  $('bt').textContent = `€${s} / €${L.budget}`;
+  $('bt').textContent = `${s} / ${L.budget} cr`;
   $('bb').style.width = Math.min(100, s / L.budget * 100) + '%';
   $('budget').classList.toggle('over', s > L.budget);
   $('hint').innerHTML = L.hint;
